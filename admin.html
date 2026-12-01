@@ -1066,7 +1066,8 @@
       appId: 'admin',
       headerSelector: 'header',
       title: '📊 売上管理システム',
-      noSubbar: true
+      noSubbar: true,
+      moveSelectors: ['#header-refresh-btn']
     });
   </script>
   <!-- HITOTSUGI_UNIFIED_HEADER_END -->
@@ -1084,8 +1085,11 @@
     </div>
     <div class="flex items-center gap-4 text-sm font-medium">
       <span id="clock" class="font-mono bg-slate-700 px-3 py-1 rounded"></span>
-      <button onclick="loadData()" class="bg-blue-600 hover:bg-blue-500 p-2 rounded-full transition shadow-lg">
-        <span class="material-icons">refresh</span>
+      <button id="header-refresh-btn" type="button" onclick="refreshCurrentTab()"
+        class="bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-1.5 transition shadow cursor-pointer"
+        style="white-space:nowrap;">
+        <span class="material-icons" style="font-size:18px;">refresh</span>
+        <span>更新</span>
       </button>
     </div>
   </header>
@@ -1288,10 +1292,6 @@
         <select id="creditcard-month-selector"
           class="border-2 border-slate-200 rounded-lg px-3 py-2 text-sm font-bold text-slate-700 outline-none"
           onchange="filterCreditCardByMonth()"></select>
-        <button onclick="loadCreditCardData()"
-          class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-1 transition">
-          <span class="material-icons text-sm">refresh</span> 更新
-        </button>
         <button onclick="openCreditCardModal()"
           class="bg-sky-600 hover:bg-sky-500 text-white px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-1 transition">
           <span class="material-icons text-sm">receipt</span> レシートを記録
@@ -1350,10 +1350,6 @@
         <select id="savings-month-selector"
           class="border-2 border-slate-200 rounded-lg px-3 py-2 text-sm font-bold text-slate-700 outline-none"
           onchange="filterSavingsByMonth()"></select>
-        <button onclick="loadSavingsData()"
-          class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-1 transition">
-          <span class="material-icons text-sm">refresh</span> 更新
-        </button>
         <button onclick="openSavingsAddModal()"
           class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-1 transition">
           <span class="material-icons text-sm">add</span> 出金を追加
@@ -1410,10 +1406,6 @@
         <select id="pettycash-month-selector"
           class="border-2 border-slate-200 rounded-lg px-3 py-2 text-sm font-bold text-slate-700 outline-none"
           onchange="filterPettyCashByMonth()"></select>
-        <button onclick="loadPettyCashData()"
-          class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-1 transition">
-          <span class="material-icons text-sm">refresh</span> 更新
-        </button>
         <button onclick="openPettyCashModal('入金')"
           class="bg-sky-600 hover:bg-sky-500 text-white px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-1 transition">
           <span class="material-icons text-sm">add</span> 入金を追加
@@ -1984,7 +1976,33 @@
     }
 
     // ── タブ切り替え ──────────────────────────────
+    let g_currentTab = 'summary';
+
+    function refreshCurrentTab() {
+      const icon = document.querySelector('#header-refresh-btn .material-icons');
+      if (icon) {
+        icon.classList.add('animate-spin');
+        setTimeout(() => icon.classList.remove('animate-spin'), 600);
+      }
+      if (g_currentTab === 'summary' || g_currentTab === 'regi') {
+        loadData();
+      } else if (g_currentTab === 'detail') {
+        loadDetailData();
+      } else if (g_currentTab === 'savings') {
+        loadSavingsData();
+      } else if (g_currentTab === 'pettycash') {
+        loadPettyCashData();
+      } else if (g_currentTab === 'creditcard') {
+        loadCreditCardData();
+      } else if (g_currentTab === 'config') {
+        loadConfigData();
+      } else {
+        loadData();
+      }
+    }
+
     function switchTab(tab) {
+      g_currentTab = tab;
       ['summary', 'regi', 'detail', 'savings', 'pettycash', 'creditcard', 'config'].forEach(t => {
         document.getElementById('content-' + t).classList.toggle('hidden', t !== tab);
         document.getElementById('tab-' + t).className = t === tab
