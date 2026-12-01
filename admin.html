@@ -1341,9 +1341,13 @@
         <select id="savings-month-selector"
           class="border-2 border-slate-200 rounded-lg px-3 py-2 text-sm font-bold text-slate-700 outline-none"
           onchange="filterSavingsByMonth()"></select>
-        <button onclick="openSavingsAddModal()"
+        <button onclick="openSavingsAddModal('deposit')"
+          class="bg-sky-600 hover:bg-sky-500 text-white px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-1 transition">
+          <span class="material-icons text-sm">add</span> 入金を追加
+        </button>
+        <button onclick="openSavingsAddModal('withdrawal')"
           class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-1 transition">
-          <span class="material-icons text-sm">add</span> 出金を追加
+          <span class="material-icons text-sm">remove</span> 出金を追加
         </button>
         <button onclick="printSavings()"
           class="bg-slate-600 hover:bg-slate-500 text-white px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-1 transition">
@@ -1795,8 +1799,9 @@
   <!-- 積立金 編集モーダル -->
   <div id="savings-edit-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 overflow-y-auto z-[1000]" style="z-index: 1000;">
     <div class="bg-white rounded-2xl p-6 w-full max-w-md mx-auto my-auto shadow-2xl flex flex-col max-h-[calc(100vh-32px)]">
-      <h3 class="font-bold text-lg mb-4 shrink-0 text-slate-800">✏️ 出金データを編集</h3>
+      <h3 class="font-bold text-lg mb-4 shrink-0 text-slate-800" id="savings-edit-title">✏️ 出金データを編集</h3>
       <input type="hidden" id="savings-edit-id">
+      <input type="hidden" id="savings-edit-type" value="withdrawal">
       <div class="space-y-3 overflow-y-auto flex-1 pr-1">
         <div>
           <label class="text-xs font-bold text-slate-500 block mb-1">日付</label>
@@ -1814,7 +1819,7 @@
             class="w-full border-2 border-slate-200 rounded-lg px-3 py-2 text-sm outline-none" placeholder="例：駄菓子">
         </div>
         <div>
-          <label class="text-xs font-bold text-slate-500 block mb-1">出金額（円）</label>
+          <label class="text-xs font-bold text-slate-500 block mb-1" id="savings-edit-amount-label">出金額（円）</label>
           <input type="number" id="savings-edit-withdrawal" min="0"
             class="w-full border-2 border-slate-200 rounded-lg px-3 py-2 text-sm outline-none">
         </div>
@@ -1830,10 +1835,10 @@
     </div>
   </div>
 
-  <!-- 積立金 出金追加モーダル -->
+  <!-- 積立金 入金・出金追加モーダル -->
   <div class="edit-modal-overlay" id="savings-add-modal">
     <div class="edit-modal">
-      <h3>💸 出金（使用）を追加</h3>
+      <h3 id="savings-add-title">💸 出金（使用）を追加</h3>
       <div class="edit-field">
         <label class="edit-label">日付</label>
         <input type="date" id="savings-date-input" class="edit-input">
@@ -1847,7 +1852,7 @@
         <input type="text" id="savings-content" class="edit-input" placeholder="例：工賃支払い">
       </div>
       <div class="edit-field">
-        <label class="edit-label">出金額（円）</label>
+        <label class="edit-label" id="savings-amount-label">出金額（円）</label>
         <input type="number" id="savings-withdrawal" class="edit-input" placeholder="0" min="0">
       </div>
       <div class="edit-actions">
@@ -2570,7 +2575,7 @@
       html += sorted.map(r => {
         const isDeposit = r.type === 'deposit';
         const rowClass = isDeposit ? 'deposit-row' : 'withdrawal-row';
-        const clickable = r.type === 'withdrawal' && r.id ? `onclick="openSavingsEditModal(${r.id})" style="cursor:pointer;" title="クリックで編集・削除"` : '';
+        const clickable = r.id ? `onclick="openSavingsEditModal(${r.id})" style="cursor:pointer;" title="クリックで編集・削除"` : '';
         return `<tr class="${rowClass}" ${clickable}>
           <td class="font-mono text-sm">${formatDateWithDow(r.date)}</td>
           <td class="text-slate-600">${r.partner || ''}</td>
@@ -2596,9 +2601,17 @@
       tbody.innerHTML = html;
     }
 
-    function openSavingsAddModal() {
+    let g_savingsAddMode = 'withdrawal';
+
+    function openSavingsAddModal(mode) {
+      g_savingsAddMode = mode === 'deposit' ? 'deposit' : 'withdrawal';
+      const isDeposit = g_savingsAddMode === 'deposit';
       const now = new Date();
       const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      document.getElementById('savings-add-title').textContent = isDeposit ? '💰 入金（積立）を追加' : '💸 出金（使用）を追加';
+      document.getElementById('savings-amount-label').textContent = isDeposit ? '入金額（円）' : '出金額（円）';
+      document.getElementById('savings-partner').placeholder = isDeposit ? '例：イベント・事業所など（任意）' : '例：○○商店';
+      document.getElementById('savings-content').placeholder = isDeposit ? '例：外販売上・繰越入金' : '例：工賃支払い';
       document.getElementById('savings-date-input').value = dateStr;
       document.getElementById('savings-partner').value = '';
       document.getElementById('savings-content').value = '';
@@ -2673,15 +2686,18 @@
       const dateInput = document.getElementById('savings-date-input').value;
       const partner = document.getElementById('savings-partner').value.trim();
       const content = document.getElementById('savings-content').value.trim();
-      const withdrawal = parseInt(document.getElementById('savings-withdrawal').value) || 0;
+      const amount = parseInt(document.getElementById('savings-withdrawal').value) || 0;
+      const isDeposit = g_savingsAddMode === 'deposit';
 
       if (!dateInput) { showNotify('日付を選択してください', 'error'); return; }
-      if (withdrawal <= 0) { showNotify('出金額を入力してください', 'error'); return; }
+      if (amount <= 0) { showNotify(isDeposit ? '入金額を入力してください' : '出金額を入力してください', 'error'); return; }
 
       const parts = dateInput.split('-');
       const dateStr = `${parts[0]}/${parts[1]}/${parts[2]}`;
+      // 入金は withdrawal にマイナス値として保存（既存テーブル構造と残高計算に完全互換）
+      const withdrawalVal = isDeposit ? -amount : amount;
 
-      GAS.addSavingsRow({ date: dateStr, partner: partner, content: content, withdrawal: withdrawal }).then(function (msg) {
+      GAS.addSavingsRow({ date: dateStr, partner: partner, content: content, withdrawal: withdrawalVal }).then(function (msg) {
         showNotify(msg, 'success');
         closeSavingsAddModal();
         loadSavingsData();
@@ -3019,11 +3035,15 @@
     function openSavingsEditModal(id) {
       const row = g_allSavingsData.filter(r => r.id === id)[0];
       if (!row) return;
+      const isDeposit = row.type === 'deposit';
       document.getElementById('savings-edit-id').value = id;
+      document.getElementById('savings-edit-type').value = isDeposit ? 'deposit' : 'withdrawal';
+      document.getElementById('savings-edit-title').textContent = isDeposit ? '✏️ 入金データを編集' : '✏️ 出金データを編集';
+      document.getElementById('savings-edit-amount-label').textContent = isDeposit ? '入金額（円）' : '出金額（円）';
       document.getElementById('savings-edit-date').value = row.date;
       document.getElementById('savings-edit-partner').value = row.partner || '';
       document.getElementById('savings-edit-content').value = row.content || '';
-      document.getElementById('savings-edit-withdrawal').value = row.withdrawal || '';
+      document.getElementById('savings-edit-withdrawal').value = isDeposit ? (row.deposit || '') : (row.withdrawal || '');
       document.getElementById('savings-edit-modal').classList.remove('hidden');
       document.getElementById('savings-edit-modal').classList.add('flex');
     }
@@ -3035,12 +3055,15 @@
 
     function saveSavingsEdit() {
       const id = document.getElementById('savings-edit-id').value;
+      const type = document.getElementById('savings-edit-type').value;
+      const isDeposit = type === 'deposit';
       const date = document.getElementById('savings-edit-date').value;
       const partner = document.getElementById('savings-edit-partner').value.trim();
       const content = document.getElementById('savings-edit-content').value.trim();
-      const withdrawal = parseInt(document.getElementById('savings-edit-withdrawal').value) || 0;
+      const amount = parseInt(document.getElementById('savings-edit-withdrawal').value) || 0;
       if (!date) { showNotify('日付を入力してください', 'error'); return; }
-      if (withdrawal <= 0) { showNotify('出金額を入力してください', 'error'); return; }
+      if (amount <= 0) { showNotify(isDeposit ? '入金額を入力してください' : '出金額を入力してください', 'error'); return; }
+      const withdrawal = isDeposit ? -amount : amount;
       GAS.updateSavingsRow({ id, date, partner, content, withdrawal }).then(() => {
         showNotify('更新しました', 'success');
         closeSavingsEditModal();
@@ -3049,7 +3072,8 @@
     }
 
     function deleteSavingsRow() {
-      if (!confirm('この出金データを削除しますか？')) return;
+      const isDeposit = document.getElementById('savings-edit-type').value === 'deposit';
+      if (!confirm(isDeposit ? 'この入金データを削除しますか？' : 'この出金データを削除しますか？')) return;
       const id = document.getElementById('savings-edit-id').value;
       GAS.deleteSavingsRow(id).then(() => {
         showNotify('削除しました', 'success');

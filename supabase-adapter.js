@@ -940,11 +940,15 @@ GAS.getSavingsData = function() {
       allRows.push({ type:'deposit', date:r.date, partner:'', content:content, deposit:deposit, withdrawal:0 });
     });
 
-    // 出金行（仕入れ等）
+    // 出金行（仕入れ等）および手動入金行（withdrawal < 0）
     savings.forEach(function(r) {
       var w = Number(r.withdrawal) || 0;
       if (!r.date) return;
-      allRows.push({ id:r.id, type:'withdrawal', date:r.date, partner:r.partner||'', content:r.content||'', deposit:0, withdrawal:w });
+      if (w < 0) {
+        allRows.push({ id:r.id, type:'deposit', isManual:true, date:r.date, partner:r.partner||'', content:r.content||'入金', deposit:Math.abs(w), withdrawal:0 });
+      } else {
+        allRows.push({ id:r.id, type:'withdrawal', date:r.date, partner:r.partner||'', content:r.content||'', deposit:0, withdrawal:w });
+      }
     });
 
     // 日付昇順ソート（同日は入金→出金の順）
