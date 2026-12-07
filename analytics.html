@@ -89,53 +89,92 @@
 <main class="max-w-6xl mx-auto p-4 space-y-4">
 
   <!-- KPIカード -->
-  <div class="grid grid-cols-2 md:grid-cols-5 gap-3" id="kpi-area">
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-3" id="kpi-area">
     <div class="kpi"><div class="kpi-label">売上合計</div><div class="kpi-value text-emerald-600" id="kpi-sales">—</div></div>
+    <div class="kpi"><div class="kpi-label">仕入れ合計</div><div class="kpi-value text-rose-600" id="kpi-purchase">—</div><div class="text-xs text-slate-400 mt-1" id="kpi-purchase-sub">—</div></div>
+    <div class="kpi"><div class="kpi-label">収支（売上 − 仕入）</div><div class="kpi-value text-emerald-600" id="kpi-profit">—</div><div class="text-xs text-slate-400 mt-1" id="kpi-cost-rate">—</div></div>
     <div class="kpi"><div class="kpi-label">1日平均売上</div><div class="kpi-value text-sky-600" id="kpi-daily-avg">—</div><div class="text-xs text-slate-400 mt-1" id="kpi-biz-days">—</div></div>
-    <div class="kpi"><div class="kpi-label">販売件数</div><div class="kpi-value text-blue-600" id="kpi-orders">—</div></div>
-    <div class="kpi"><div class="kpi-label">1件あたり売上</div><div class="kpi-value text-violet-600" id="kpi-avg">—</div></div>
+    <div class="kpi"><div class="kpi-label">🍬 駄菓子・玩具仕入</div><div class="kpi-value text-amber-600" id="kpi-dagashi-cost">—</div><div class="text-xs text-slate-400 mt-1" id="kpi-dagashi-cnt">—</div></div>
+    <div class="kpi"><div class="kpi-label">🧶 材料費・備品仕入</div><div class="kpi-value text-pink-600" id="kpi-material-cost">—</div><div class="text-xs text-slate-400 mt-1" id="kpi-material-cnt">—</div></div>
+    <div class="kpi"><div class="kpi-label">販売件数</div><div class="kpi-value text-blue-600" id="kpi-orders">—</div><div class="text-xs text-slate-400 mt-1" id="kpi-avg">1件あたり —</div></div>
     <div class="kpi"><div class="kpi-label">販売商品点数</div><div class="kpi-value text-orange-500" id="kpi-items">—</div></div>
   </div>
 
   <!-- タブ -->
   <div class="card">
     <div class="border-b border-slate-100 px-4 flex gap-0 overflow-x-auto">
-      <button class="tab-btn active" onclick="switchTab('trend')" id="tab-trend">📈 売上推移</button>
-      <button class="tab-btn" onclick="switchTab('monthly')" id="tab-monthly">📅 月別売上</button>
+      <button class="tab-btn active" onclick="switchTab('trend')" id="tab-trend">📈 売上・仕入推移</button>
+      <button class="tab-btn" onclick="switchTab('monthly')" id="tab-monthly">📅 月別収支</button>
+      <button class="tab-btn" onclick="switchTab('purchase')" id="tab-purchase">📦 仕入れ内訳</button>
       <button class="tab-btn" onclick="switchTab('ranking')" id="tab-ranking">🏆 売れ筋ランキング</button>
       <button class="tab-btn" onclick="switchTab('price')" id="tab-price">💴 値段別構成</button>
       <button class="tab-btn" onclick="switchTab('hourly')" id="tab-hourly">🕐 時間帯別</button>
     </div>
 
-    <!-- 売上推移 -->
+    <!-- 売上・仕入推移 -->
     <div id="pane-trend" class="p-4">
-      <div class="flex items-center justify-between mb-3">
-        <div class="text-sm font-bold text-slate-600" id="trend-title">売上推移</div>
+      <div class="flex items-center justify-between mb-3 flex-wrap gap-2">
+        <div class="text-sm font-bold text-slate-600" id="trend-title">売上・仕入推移</div>
+        <div class="text-xs text-slate-400">※仕入れは「積立金管理」の出金記録から自動集計（工賃支払いは除外）</div>
       </div>
       <div style="height:280px;"><canvas id="chart-trend"></canvas></div>
     </div>
 
-    <!-- 月別売上 -->
+    <!-- 月別収支 -->
     <div id="pane-monthly" class="p-4 hidden">
       <div class="flex items-center justify-between mb-3 flex-wrap gap-2">
-        <div class="text-sm font-bold text-slate-600">月別売上・1日平均売上（直近12ヶ月）</div>
-        <div class="text-xs text-slate-400">※1日平均売上＝月別売上 ÷ 営業日数（売上が1円以上あった日）</div>
+        <div class="text-sm font-bold text-slate-600">月別売上・仕入れ・収支（直近12ヶ月）</div>
+        <div class="text-xs text-slate-400">※1日平均売上＝月別売上 ÷ 営業日数 ／ 仕入れは工賃支払いを除外</div>
       </div>
-      <div style="height:260px;" class="mb-5"><canvas id="chart-monthly"></canvas></div>
+      <div style="height:280px;" class="mb-5"><canvas id="chart-monthly"></canvas></div>
       <div class="overflow-x-auto">
         <table class="w-full text-sm border-collapse">
           <thead>
             <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
-              <th class="py-2.5 px-3 text-left font-bold">対象月</th>
-              <th class="py-2.5 px-3 text-right font-bold">月別売上</th>
-              <th class="py-2.5 px-3 text-right font-bold">営業日数</th>
-              <th class="py-2.5 px-3 text-right font-bold">1日平均売上</th>
-              <th class="py-2.5 px-3 text-right font-bold">前月比</th>
+              <th class="py-2.5 px-3 text-left font-bold whitespace-nowrap">対象月</th>
+              <th class="py-2.5 px-3 text-right font-bold whitespace-nowrap">月別売上</th>
+              <th class="py-2.5 px-3 text-right font-bold whitespace-nowrap">駄菓子仕入</th>
+              <th class="py-2.5 px-3 text-right font-bold whitespace-nowrap">材料費仕入</th>
+              <th class="py-2.5 px-3 text-right font-bold whitespace-nowrap">仕入合計</th>
+              <th class="py-2.5 px-3 text-right font-bold whitespace-nowrap">収支</th>
+              <th class="py-2.5 px-3 text-right font-bold whitespace-nowrap">営業日数</th>
+              <th class="py-2.5 px-3 text-right font-bold whitespace-nowrap">1日平均売上</th>
+              <th class="py-2.5 px-3 text-right font-bold whitespace-nowrap">前月比</th>
             </tr>
           </thead>
           <tbody id="monthly-table-body"></tbody>
         </table>
       </div>
+    </div>
+
+    <!-- 仕入れ内訳 -->
+    <div id="pane-purchase" class="p-4 hidden">
+      <div class="flex items-center justify-between mb-3 flex-wrap gap-2">
+        <div class="text-sm font-bold text-slate-600">仕入れ明細・取引先別内訳</div>
+        <div class="flex items-center gap-2">
+          <select id="purchase-cat-filter" onchange="renderPurchasePane()">
+            <option value="all">すべて表示</option>
+            <option value="dagashi">🍬 駄菓子・玩具のみ</option>
+            <option value="material">🧶 材料費・備品のみ</option>
+          </select>
+        </div>
+      </div>
+      <div id="purchase-partner-summary" class="grid grid-cols-2 md:grid-cols-4 gap-2 mb-4"></div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
+              <th class="py-2 px-3 text-left font-bold whitespace-nowrap">日付</th>
+              <th class="py-2 px-3 text-left font-bold whitespace-nowrap">区分</th>
+              <th class="py-2 px-3 text-left font-bold whitespace-nowrap">取引先</th>
+              <th class="py-2 px-3 text-left font-bold">内容</th>
+              <th class="py-2 px-3 text-right font-bold whitespace-nowrap">金額</th>
+            </tr>
+          </thead>
+          <tbody id="purchase-table-body"></tbody>
+        </table>
+      </div>
+      <div class="text-xs text-slate-400 mt-3">※「積立金管理」の出金記録から自動集計しています（工賃支払いは除外）。</div>
     </div>
 
     <!-- 売れ筋ランキング -->
@@ -171,9 +210,33 @@
 <script src="supabase-config.js"></script>
 <script>
 // ── データ ──────────────────────────────────────────
-var g_daily   = [];  // daily_summary rows
-var g_items   = [];  // order_items rows
-var g_loading = false;
+var g_daily     = [];  // daily_summary rows
+var g_items     = [];  // order_items rows
+var g_purchases = [];  // savings rows classified as purchases (dagashi / material)
+var g_loading   = false;
+
+function classifyPurchase(r) {
+  if (!r || !r.date) return null;
+  var w = Number(r.withdrawal) || 0;
+  if (w <= 0) return null; // 入金行や0円は除外
+  var content = String(r.content || '');
+  var partner = String(r.partner || '');
+  if (content.indexOf('工賃') >= 0) return null; // 工賃支払いは仕入れから除外
+  var isDagashi = /駄菓子|玩具|当て物|くじ/i.test(content) ||
+                  /松屋|ジュントウ|藤田商店|コヤナギ|増村人形店/i.test(partner);
+  return {
+    id: r.id,
+    date: r.date,
+    partner: partner || '（未設定）',
+    content: content || '—',
+    amount: w,
+    category: isDagashi ? 'dagashi' : 'material'
+  };
+}
+
+function escHtml(s) {
+  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
 
 // ── 初期化 ─────────────────────────────────────────
 document.addEventListener('dblclick', function(e) {
@@ -183,7 +246,6 @@ document.addEventListener('dblclick', function(e) {
 window.onload = function() {
   initMonthSelector();
   onPeriodChange();
-  loadAll();
 };
 
 function initMonthSelector() {
@@ -237,11 +299,12 @@ function getDateRange() {
 
 async function fetchAll(from, to) {
   var headers = { 'apikey': SUPABASE_ANON, 'Authorization': 'Bearer ' + SUPABASE_ANON };
-  var [dr, ir] = await Promise.all([
+  var [dr, ir, sr] = await Promise.all([
     fetch(SUPABASE_URL + '/rest/v1/daily_summary?date=gte.' + from + '&date=lte.' + to + '&select=date,sales_total,diff&order=date.asc', { headers: headers }).then(r => r.json()),
-    fetchAllItems(from, to, headers)
+    fetchAllItems(from, to, headers),
+    fetch(SUPABASE_URL + '/rest/v1/savings?date=gte.' + from + '&date=lte.' + to + '&select=id,date,partner,content,withdrawal&order=date.asc', { headers: headers }).then(r => r.json())
   ]);
-  return { daily: dr || [], items: ir || [] };
+  return { daily: Array.isArray(dr) ? dr : [], items: Array.isArray(ir) ? ir : [], savings: Array.isArray(sr) ? sr : [] };
 }
 
 async function fetchAllItems(from, to, headers) {
@@ -270,8 +333,10 @@ async function loadAll() {
     var data = await fetchAll(range.from, range.to);
     g_daily = data.daily;
     g_items = data.items.filter(function(r){ return r.status !== '無効'; });
+    g_purchases = data.savings.map(classifyPurchase).filter(Boolean);
     renderKPI();
     renderTrend();
+    renderPurchasePane();
     renderRanking();
     renderPrice();
     renderHourly();
@@ -297,15 +362,36 @@ function renderKPI() {
   var bizDays    = g_daily.filter(function(r){ return (Number(r.sales_total)||0) > 0; }).length;
   var dailyAvg   = bizDays > 0 ? Math.round(totalSales / bizDays) : 0;
 
-  document.getElementById('kpi-sales').textContent     = '¥' + totalSales.toLocaleString();
-  document.getElementById('kpi-daily-avg').textContent = '¥' + dailyAvg.toLocaleString();
-  document.getElementById('kpi-biz-days').textContent  = bizDays > 0 ? ('営業日 ' + bizDays + '日') : '営業日 0日';
-  document.getElementById('kpi-orders').textContent    = orderCount.toLocaleString() + '件';
-  document.getElementById('kpi-avg').textContent       = '¥' + avgSales.toLocaleString();
-  document.getElementById('kpi-items').textContent     = totalQty.toLocaleString() + '個';
+  var dagashiCost = 0, dagashiCnt = 0, materialCost = 0, materialCnt = 0;
+  g_purchases.forEach(function(p) {
+    if (p.category === 'dagashi') { dagashiCost += p.amount; dagashiCnt++; }
+    else { materialCost += p.amount; materialCnt++; }
+  });
+  var totalPurchase = dagashiCost + materialCost;
+  var profit = totalSales - totalPurchase;
+  var costRate = totalSales > 0 ? (totalPurchase / totalSales * 100).toFixed(1) : null;
+
+  document.getElementById('kpi-sales').textContent         = '¥' + totalSales.toLocaleString();
+  document.getElementById('kpi-purchase').textContent      = '¥' + totalPurchase.toLocaleString();
+  document.getElementById('kpi-purchase-sub').textContent  = '駄菓子 ¥' + dagashiCost.toLocaleString() + ' / 材料 ¥' + materialCost.toLocaleString();
+
+  var profitEl = document.getElementById('kpi-profit');
+  profitEl.textContent = (profit < 0 ? '-¥' : '¥') + Math.abs(profit).toLocaleString();
+  profitEl.className = 'kpi-value ' + (profit >= 0 ? 'text-emerald-600' : 'text-rose-600');
+  document.getElementById('kpi-cost-rate').textContent     = costRate !== null ? ('仕入率 ' + costRate + '%') : '仕入率 —';
+
+  document.getElementById('kpi-daily-avg').textContent     = '¥' + dailyAvg.toLocaleString();
+  document.getElementById('kpi-biz-days').textContent      = bizDays > 0 ? ('営業日 ' + bizDays + '日') : '営業日 0日';
+  document.getElementById('kpi-dagashi-cost').textContent  = '¥' + dagashiCost.toLocaleString();
+  document.getElementById('kpi-dagashi-cnt').textContent   = dagashiCnt + '件';
+  document.getElementById('kpi-material-cost').textContent = '¥' + materialCost.toLocaleString();
+  document.getElementById('kpi-material-cnt').textContent  = materialCnt + '件';
+  document.getElementById('kpi-orders').textContent        = orderCount.toLocaleString() + '件';
+  document.getElementById('kpi-avg').textContent           = '1件あたり ¥' + avgSales.toLocaleString();
+  document.getElementById('kpi-items').textContent         = totalQty.toLocaleString() + '個';
 }
 
-// ── 売上推移 ───────────────────────────────────────
+// ── 売上・仕入推移 ─────────────────────────────────
 var chartTrend = null;
 function renderTrend() {
   var periodType = document.getElementById('period-type').value;
@@ -317,19 +403,30 @@ function renderTrend() {
   }
   var titleEl = document.getElementById('trend-title');
   if (titleEl) {
-    var labelMap = { month: '月別売上推移（直近12ヶ月）', week: '週別売上推移', day: '日別売上推移' };
-    titleEl.textContent = labelMap[unit] || '売上推移';
+    var labelMap = { month: '月別 売上・仕入推移（直近12ヶ月）', week: '週別 売上・仕入推移', day: '日別 売上・仕入推移' };
+    titleEl.textContent = labelMap[unit] || '売上・仕入推移';
   }
-  var grouped = {};
+  var groupedSales = {};
+  var groupedPurch = {};
+  var keySet = {};
 
   g_daily.forEach(function(r) {
     var key = getGroupKey(r.date, unit);
-    if (!grouped[key]) grouped[key] = 0;
-    grouped[key] += Number(r.sales_total) || 0;
+    if (!key) return;
+    keySet[key] = true;
+    groupedSales[key] = (groupedSales[key] || 0) + (Number(r.sales_total) || 0);
   });
 
-  var labels = Object.keys(grouped).sort();
-  var values = labels.map(function(k){ return grouped[k]; });
+  g_purchases.forEach(function(p) {
+    var key = getGroupKey(p.date, unit);
+    if (!key) return;
+    keySet[key] = true;
+    groupedPurch[key] = (groupedPurch[key] || 0) + p.amount;
+  });
+
+  var labels = Object.keys(keySet).sort();
+  var salesValues = labels.map(function(k){ return groupedSales[k] || 0; });
+  var purchValues = labels.map(function(k){ return groupedPurch[k] || 0; });
 
   var ctx = document.getElementById('chart-trend').getContext('2d');
   if (chartTrend) chartTrend.destroy();
@@ -337,22 +434,94 @@ function renderTrend() {
     type: 'bar',
     data: {
       labels: labels.map(function(l){ return formatLabel(l, unit); }),
-      datasets: [{
-        label: '売上（円）',
-        data: values,
-        backgroundColor: 'rgba(59,130,246,0.7)',
-        borderRadius: 6,
-        borderSkipped: false
-      }]
+      datasets: [
+        {
+          label: '売上（円）',
+          data: salesValues,
+          backgroundColor: 'rgba(59,130,246,0.75)',
+          borderRadius: 6,
+          borderSkipped: false
+        },
+        {
+          label: '仕入れ（円）',
+          data: purchValues,
+          backgroundColor: 'rgba(244,63,94,0.75)',
+          borderRadius: 6,
+          borderSkipped: false
+        }
+      ]
     },
     options: {
       responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { display: false } },
+      plugins: {
+        legend: { display: true, position: 'top' },
+        tooltip: { callbacks: { label: function(c){ return c.dataset.label + ': ¥' + Number(c.raw || 0).toLocaleString(); } } }
+      },
       scales: {
         y: { beginAtZero: true, ticks: { callback: function(v){ return '¥' + v.toLocaleString(); } } }
       }
     }
   });
+}
+
+// ── 仕入れ内訳 ─────────────────────────────────────
+function renderPurchasePane() {
+  var filterEl = document.getElementById('purchase-cat-filter');
+  var filter = filterEl ? filterEl.value : 'all';
+  var list = g_purchases.filter(function(p) {
+    return filter === 'all' || p.category === filter;
+  });
+
+  // 取引先別集計
+  var pMap = {};
+  list.forEach(function(p) {
+    if (!pMap[p.partner]) pMap[p.partner] = { partner: p.partner, total: 0, count: 0 };
+    pMap[p.partner].total += p.amount;
+    pMap[p.partner].count++;
+  });
+  var partners = Object.keys(pMap).map(function(k){ return pMap[k]; }).sort(function(a, b){ return b.total - a.total; });
+  var summaryEl = document.getElementById('purchase-partner-summary');
+  if (summaryEl) {
+    if (partners.length === 0) {
+      summaryEl.innerHTML = '';
+    } else {
+      summaryEl.innerHTML = partners.slice(0, 8).map(function(pt) {
+        return '<div class="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">' +
+          '<div class="text-xs text-slate-500 font-bold truncate" title="' + escHtml(pt.partner) + '">' + escHtml(pt.partner) + '</div>' +
+          '<div class="text-base font-black text-rose-600 mt-0.5">¥' + pt.total.toLocaleString() + '</div>' +
+          '<div class="text-[11px] text-slate-400">' + pt.count + '件</div>' +
+          '</div>';
+      }).join('');
+    }
+  }
+
+  // 明細テーブル（新しい日付順）
+  var tbody = document.getElementById('purchase-table-body');
+  if (!tbody) return;
+  if (list.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-slate-400">この期間の仕入れデータはありません</td></tr>';
+    return;
+  }
+  var sorted = list.slice().sort(function(a, b){ return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0); });
+  var totalAmt = 0;
+  var rowsHtml = sorted.map(function(p) {
+    totalAmt += p.amount;
+    var badge = p.category === 'dagashi'
+      ? '<span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">🍬 駄菓子・玩具</span>'
+      : '<span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-pink-100 text-pink-800">🧶 材料費・備品</span>';
+    return '<tr class="border-b border-slate-100 hover:bg-slate-50">' +
+      '<td class="py-2 px-3 text-slate-600 whitespace-nowrap font-mono text-xs">' + escHtml(p.date) + '</td>' +
+      '<td class="py-2 px-3 whitespace-nowrap">' + badge + '</td>' +
+      '<td class="py-2 px-3 font-bold text-slate-700 whitespace-nowrap">' + escHtml(p.partner) + '</td>' +
+      '<td class="py-2 px-3 text-slate-600">' + escHtml(p.content) + '</td>' +
+      '<td class="py-2 px-3 text-right font-bold text-rose-600 whitespace-nowrap">¥' + p.amount.toLocaleString() + '</td>' +
+      '</tr>';
+  }).join('');
+  rowsHtml += '<tr class="bg-slate-50 font-bold border-t-2 border-slate-200">' +
+    '<td colspan="4" class="py-2.5 px-3 text-slate-700">合計（' + sorted.length + '件）</td>' +
+    '<td class="py-2.5 px-3 text-right text-rose-700 whitespace-nowrap">¥' + totalAmt.toLocaleString() + '</td>' +
+    '</tr>';
+  tbody.innerHTML = rowsHtml;
 }
 
 function getGroupKey(dateStr, unit) {
@@ -505,7 +674,7 @@ function renderHourly() {
   });
 }
 
-// ── 月別売上・1日平均 ───────────────────────────────
+// ── 月別売上・仕入・収支 ─────────────────────────────
 var chartMonthly = null;
 async function loadMonthlySummary() {
   var now = new Date();
@@ -516,11 +685,18 @@ async function loadMonthlySummary() {
   };
   var headers = { 'apikey': SUPABASE_ANON, 'Authorization': 'Bearer ' + SUPABASE_ANON };
   try {
-    var rows = await fetch(
-      SUPABASE_URL + '/rest/v1/daily_summary?date=gte.' + fmtD(startD) + '&date=lte.' + fmtD(endD) + '&select=date,sales_total&order=date.asc',
-      { headers: headers }
-    ).then(function(r){ return r.json(); });
+    var [rows, savRows] = await Promise.all([
+      fetch(
+        SUPABASE_URL + '/rest/v1/daily_summary?date=gte.' + fmtD(startD) + '&date=lte.' + fmtD(endD) + '&select=date,sales_total&order=date.asc',
+        { headers: headers }
+      ).then(function(r){ return r.json(); }),
+      fetch(
+        SUPABASE_URL + '/rest/v1/savings?date=gte.' + fmtD(startD) + '&date=lte.' + fmtD(endD) + '&select=id,date,partner,content,withdrawal&order=date.asc',
+        { headers: headers }
+      ).then(function(r){ return r.json(); })
+    ]);
     rows = Array.isArray(rows) ? rows : [];
+    savRows = Array.isArray(savRows) ? savRows : [];
 
     var map = {};
     var months = [];
@@ -528,7 +704,7 @@ async function loadMonthlySummary() {
       var d = new Date(now.getFullYear(), now.getMonth() + i, 1);
       var ym = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
       months.push(ym);
-      map[ym] = { ym: ym, label: d.getFullYear() + '年' + (d.getMonth() + 1) + '月', sales: 0, bizDays: 0 };
+      map[ym] = { ym: ym, label: d.getFullYear() + '年' + (d.getMonth() + 1) + '月', sales: 0, dagashiCost: 0, materialCost: 0, purchase: 0, profit: 0, bizDays: 0 };
     }
     rows.forEach(function(r) {
       var ym = String(r.date || '').substring(0, 7);
@@ -537,9 +713,19 @@ async function loadMonthlySummary() {
       map[ym].sales += s;
       if (s > 0) map[ym].bizDays++;
     });
+    savRows.forEach(function(r) {
+      var p = classifyPurchase(r);
+      if (!p) return;
+      var ym = String(p.date || '').substring(0, 7);
+      if (!map[ym]) return;
+      if (p.category === 'dagashi') map[ym].dagashiCost += p.amount;
+      else map[ym].materialCost += p.amount;
+    });
 
     var list = months.map(function(ym) {
       var m = map[ym];
+      m.purchase = m.dagashiCost + m.materialCost;
+      m.profit = m.sales - m.purchase;
       m.dailyAvg = m.bizDays > 0 ? Math.round(m.sales / m.bizDays) : 0;
       return m;
     });
@@ -565,6 +751,13 @@ function renderMonthlyChart(list) {
           label: '月別売上（円）',
           data: list.map(function(m){ return m.sales; }),
           backgroundColor: 'rgba(16,185,129,0.75)',
+          borderRadius: 6,
+          yAxisID: 'y'
+        },
+        {
+          label: '月別仕入（円）',
+          data: list.map(function(m){ return m.purchase; }),
+          backgroundColor: 'rgba(244,63,94,0.75)',
           borderRadius: 6,
           yAxisID: 'y'
         },
@@ -607,8 +800,15 @@ function renderMonthlyChart(list) {
 function renderMonthlyTable(list) {
   var tbody = document.getElementById('monthly-table-body');
   if (!tbody) return;
-  var totalSales = 0, totalDays = 0;
-  list.forEach(function(m){ totalSales += m.sales; totalDays += m.bizDays; });
+  var totalSales = 0, totalDagashi = 0, totalMaterial = 0, totalPurchase = 0, totalDays = 0;
+  list.forEach(function(m){
+    totalSales += m.sales;
+    totalDagashi += m.dagashiCost;
+    totalMaterial += m.materialCost;
+    totalPurchase += m.purchase;
+    totalDays += m.bizDays;
+  });
+  var totalProfit = totalSales - totalPurchase;
   var totalAvg = totalDays > 0 ? Math.round(totalSales / totalDays) : 0;
 
   var html = '';
@@ -621,26 +821,38 @@ function renderMonthlyTable(list) {
       var cls = pct >= 0 ? 'text-emerald-600' : 'text-red-500';
       diffHtml = '<span class="' + cls + ' font-bold">' + (pct >= 0 ? '+' : '') + pct.toFixed(1) + '%</span>';
     }
+    var profitCls = m.profit >= 0 ? 'text-emerald-600' : 'text-rose-600';
+    var profitStr = (m.profit < 0 ? '-¥' : '¥') + Math.abs(m.profit).toLocaleString();
     html += '<tr class="border-b border-slate-100 hover:bg-slate-50">' +
-      '<td class="py-2.5 px-3 font-bold text-slate-700">' + m.label + '</td>' +
-      '<td class="py-2.5 px-3 text-right font-bold text-emerald-600">¥' + m.sales.toLocaleString() + '</td>' +
-      '<td class="py-2.5 px-3 text-right text-slate-600">' + m.bizDays + '日</td>' +
-      '<td class="py-2.5 px-3 text-right font-bold text-sky-600">¥' + m.dailyAvg.toLocaleString() + '</td>' +
-      '<td class="py-2.5 px-3 text-right">' + diffHtml + '</td>' +
+      '<td class="py-2.5 px-3 font-bold text-slate-700 whitespace-nowrap">' + m.label + '</td>' +
+      '<td class="py-2.5 px-3 text-right font-bold text-emerald-600 whitespace-nowrap">¥' + m.sales.toLocaleString() + '</td>' +
+      '<td class="py-2.5 px-3 text-right text-amber-700 whitespace-nowrap">¥' + m.dagashiCost.toLocaleString() + '</td>' +
+      '<td class="py-2.5 px-3 text-right text-pink-700 whitespace-nowrap">¥' + m.materialCost.toLocaleString() + '</td>' +
+      '<td class="py-2.5 px-3 text-right font-bold text-rose-600 whitespace-nowrap">¥' + m.purchase.toLocaleString() + '</td>' +
+      '<td class="py-2.5 px-3 text-right font-bold ' + profitCls + ' whitespace-nowrap">' + profitStr + '</td>' +
+      '<td class="py-2.5 px-3 text-right text-slate-600 whitespace-nowrap">' + m.bizDays + '日</td>' +
+      '<td class="py-2.5 px-3 text-right font-bold text-sky-600 whitespace-nowrap">¥' + m.dailyAvg.toLocaleString() + '</td>' +
+      '<td class="py-2.5 px-3 text-right whitespace-nowrap">' + diffHtml + '</td>' +
       '</tr>';
   }
+  var totalProfitCls = totalProfit >= 0 ? 'text-emerald-700' : 'text-rose-700';
+  var totalProfitStr = (totalProfit < 0 ? '-¥' : '¥') + Math.abs(totalProfit).toLocaleString();
   html += '<tr class="bg-slate-50 font-bold border-t-2 border-slate-200">' +
-    '<td class="py-2.5 px-3 text-slate-700">12ヶ月合計 / 平均</td>' +
-    '<td class="py-2.5 px-3 text-right text-emerald-700">¥' + totalSales.toLocaleString() + '</td>' +
-    '<td class="py-2.5 px-3 text-right text-slate-700">' + totalDays + '日</td>' +
-    '<td class="py-2.5 px-3 text-right text-sky-700">¥' + totalAvg.toLocaleString() + '</td>' +
+    '<td class="py-2.5 px-3 text-slate-700 whitespace-nowrap">12ヶ月合計 / 平均</td>' +
+    '<td class="py-2.5 px-3 text-right text-emerald-700 whitespace-nowrap">¥' + totalSales.toLocaleString() + '</td>' +
+    '<td class="py-2.5 px-3 text-right text-amber-800 whitespace-nowrap">¥' + totalDagashi.toLocaleString() + '</td>' +
+    '<td class="py-2.5 px-3 text-right text-pink-800 whitespace-nowrap">¥' + totalMaterial.toLocaleString() + '</td>' +
+    '<td class="py-2.5 px-3 text-right text-rose-700 whitespace-nowrap">¥' + totalPurchase.toLocaleString() + '</td>' +
+    '<td class="py-2.5 px-3 text-right ' + totalProfitCls + ' whitespace-nowrap">' + totalProfitStr + '</td>' +
+    '<td class="py-2.5 px-3 text-right text-slate-700 whitespace-nowrap">' + totalDays + '日</td>' +
+    '<td class="py-2.5 px-3 text-right text-sky-700 whitespace-nowrap">¥' + totalAvg.toLocaleString() + '</td>' +
     '<td class="py-2.5 px-3 text-right text-slate-400">—</td>' +
     '</tr>';
   tbody.innerHTML = html;
 }
 
 // ── タブ切り替え ────────────────────────────────────
-var PANES = ['trend','monthly','ranking','price','hourly'];
+var PANES = ['trend','monthly','purchase','ranking','price','hourly'];
 function switchTab(name) {
   PANES.forEach(function(p) {
     document.getElementById('pane-' + p).classList.toggle('hidden', p !== name);
