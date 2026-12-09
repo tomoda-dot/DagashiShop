@@ -838,6 +838,7 @@
       flex-direction: column;
       gap: 3px;
       margin-bottom: 12px;
+      min-width: 0;
     }
 
     .edit-label {
@@ -847,6 +848,9 @@
     }
 
     .edit-input {
+      width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
       border: 2px solid #e2e8f0;
       border-radius: 8px;
       padding: 8px 10px;
@@ -1879,7 +1883,7 @@
         <label class="edit-label">商品名</label>
         <input type="text" id="edit-label" class="edit-input">
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;">
         <div class="edit-field">
           <label class="edit-label">単価（円）</label>
           <input type="number" id="edit-price" class="edit-input">
@@ -1893,7 +1897,7 @@
           <input type="number" id="edit-subtotal" class="edit-input">
         </div>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
         <div class="edit-field">
           <label class="edit-label">預り金（円）</label>
           <input type="number" id="edit-deposit" class="edit-input">
